@@ -18,6 +18,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -48,7 +49,7 @@ public class CustomerHistory {
 	@Column(nullable = false, columnDefinition = "TEXT")
 	private String content;
 
-	@ManyToOne(fetch = FetchType.LAZY)
+	@OneToOne(fetch = FetchType.LAZY) // 1:1 관계로 변경
 	@JoinColumn(name = "communication_log_id", nullable = true) // CALL/SMS 아닐 경우 null
 	private CommunicationLog communicationLog;
 
