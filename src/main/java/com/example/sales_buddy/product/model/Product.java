@@ -11,14 +11,16 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "products")
 public class Product {
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -26,14 +28,24 @@ public class Product {
 	@Column(nullable = false, length = 100)
 	private String name;
 
-	@Column(nullable = true, length = 100)
+	@Column(nullable = true)
 	private Long price;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "customer_id", nullable = true)
+	@JoinColumn(name = "customer_id", nullable = false)
 	private Customer seller;
 
-	@Column(nullable = true, length = 100)
+	@Column(nullable = true, columnDefinition = "TEXT")
 	private String description;
 
+	private Product(String name, Long price, Customer seller, String description) {
+		this.name = name;
+		this.price = price;
+		this.seller = seller;
+		this.description = description;
+	}
+
+	public static Product createProduct(String name, Long price, Customer seller, String description) {
+		return new Product(name, price, seller, description);
+	}
 }

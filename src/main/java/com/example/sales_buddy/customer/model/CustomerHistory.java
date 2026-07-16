@@ -17,12 +17,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Getter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "customer_histories")
 public class CustomerHistory {
@@ -47,6 +48,19 @@ public class CustomerHistory {
 	@CreatedDate
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
+
+	private CustomerHistory(Customer customer, ActivityType activityType, String title, String content) {
+		this.customer = customer;
+		this.activityType = activityType;
+		this.title = title;
+		this.content = content;
+	}
+
+	public static CustomerHistory of(Customer customer, ActivityType activityType, String title, String content) {
+		CustomerHistory history = new CustomerHistory(customer, activityType, title, content);
+		customer.addHistory(history);
+		return history;
+	}
 
 
 }
