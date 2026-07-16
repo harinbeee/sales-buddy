@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.example.sales_buddy.communicationLog.CommunicationLog;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
@@ -27,6 +29,7 @@ import lombok.NoArgsConstructor;
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "customer_histories")
 public class CustomerHistory {
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -45,10 +48,15 @@ public class CustomerHistory {
 	@Column(nullable = false, columnDefinition = "TEXT")
 	private String content;
 
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "communication_log_id", nullable = true) // CALL/SMS 아닐 경우 null
+	private CommunicationLog communicationLog;
+
 	@CreatedDate
 	@Column(nullable = false, updatable = false)
 	private LocalDateTime createdAt;
 
+	// 문자나 대화가 아닌 경우
 	private CustomerHistory(Customer customer, ActivityType activityType, String title, String content) {
 		this.customer = customer;
 		this.activityType = activityType;
@@ -62,5 +70,17 @@ public class CustomerHistory {
 		return history;
 	}
 
+	// 문자나 대화인 경우
+	private CustomerHistory(Customer customer, ActivityType activityType, String title, String content, CommunicationLog communicationLog) {
+		this.customer = customer;
+		this.activityType = activityType;
+		this.title = title;
+		this.content = content;
+		this.communicationLog = communicationLog;
+	}
+
+	public static CustomerHistory ofWithLog(Customer customer, ActivityType activityType, String title, String content, CommunicationLog communicationLog) {
+		return new CustomerHistory(customer, activityType, title, content, communicationLog);
+	}
 
 }
